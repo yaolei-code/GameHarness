@@ -17,5 +17,5 @@ Write-Host "=== Replay ==="
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 Write-Host "=== Regression suite ==="
-& $exe test scenarios
+& $exe test scenarios\pass
 exit $LASTEXITCODE

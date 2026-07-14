@@ -22,7 +22,8 @@ int main(int argc, char** argv) {
             std::cout << "[step " << engine.state().step << "] " << result.message << "\n";
         }
     } else if (std::string(argv[1]) == "test") {
-        if (argc != 3) { std::cerr << "test requires a directory\n"; return 1; }
+        if (argc < 3 || argc > 4) { std::cerr << "test requires a directory\n"; return 1; }
+        const bool report_json = argc == 4 && std::string(argv[3]) == "--json";
         std::size_t passed = 0, failed = 0;
         for (const auto& entry : std::filesystem::directory_iterator(argv[2])) {
             if (entry.path().extension() != ".replay") continue;
@@ -35,12 +36,19 @@ int main(int argc, char** argv) {
                 if (!scenario.select(action).accepted) { ok = false; break; }
             }
             ok = ok && scenario.is_won();
-            std::cout << (ok ? "PASS " : "FAIL ") << entry.path().filename().string()
-                      << " status=" << status_name(scenario.state().status)
-                      << " hash=" << scenario.state_hash() << "\n";
+            if (!report_json) {
+                std::cout << (ok ? "PASS " : "FAIL ") << entry.path().filename().string()
+                          << " status=" << status_name(scenario.state().status)
+                          << " hash=" << scenario.state_hash() << "\n";
+            }
             if (ok) ++passed; else ++failed;
         }
-        std::cout << "Summary: " << passed << " passed, " << failed << " failed\n";
+        if (report_json) {
+            std::cout << "{\"passed\":" << passed << ",\"failed\":" << failed
+                      << ",\"total\":" << (passed + failed) << "}\n";
+        } else {
+            std::cout << "Summary: " << passed << " passed, " << failed << " failed\n";
+        }
         return failed == 0 ? 0 : 2;
     } else if (std::string(argv[1]) == "run" || std::string(argv[1]) == "replay") {
         std::vector<std::size_t> actions;

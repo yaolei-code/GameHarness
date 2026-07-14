@@ -4,16 +4,14 @@ The adapter deliberately has no dependency on the mini-agent internals. It can
 later be wrapped by a mini-agent tool without coupling the two projects.
 """
 
-from __future__ import annotations
-
 import json
 import subprocess
 from pathlib import Path
-from typing import Iterable
+from typing import Iterable, Union
 
 
 class GameHarnessClient:
-    def __init__(self, executable: str | Path):
+    def __init__(self, executable):
         self.executable = str(executable)
 
     def replay(self, actions: Iterable[int]) -> dict:
@@ -36,19 +34,25 @@ class GameHarnessClient:
                 pass
         return payload
 
-    def run_regression(self, scenario_dir: str | Path) -> dict:
+    def run_regression(self, scenario_dir) -> dict:
         completed = subprocess.run(
-            [self.executable, "test", str(scenario_dir)],
+            [self.executable, "test", str(scenario_dir), "--json"],
             capture_output=True,
             text=True,
             check=False,
         )
-        return {
+        payload = {
             "ok": completed.returncode == 0,
             "exit_code": completed.returncode,
             "stdout": completed.stdout,
             "stderr": completed.stderr,
         }
+        if completed.stdout.strip():
+            try:
+                payload["result"] = json.loads(completed.stdout.strip().splitlines()[-1])
+            except ValueError:
+                pass
+        return payload
 
 
 def main() -> None:

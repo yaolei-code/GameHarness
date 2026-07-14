@@ -27,6 +27,8 @@ build\Debug\gameharness.exe demo
 
 Replay 文件当前使用空白分隔的动作索引，便于先验证确定性执行；后续会升级为 JSON 场景和结构化报告。
 
+`scenarios/pass` 是稳定通过的演示集；根目录下的 `failure.replay` 是故障回归夹具，用于验证失败退出码和诊断输出。
+
 机器调用可使用 JSON 输出：
 
 ```powershell
