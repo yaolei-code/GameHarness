@@ -90,7 +90,7 @@ start demo-ui\index.html
 | JSON 报告 | `--report` 输出机器可读报告 | ✅ |
 | HTML 报告 | `--html-report` 自动生成带样式报告（中英双语） | ✅ |
 | Demo Console | 交互式网页，能玩、能看测试结果 | ✅ |
-| Agent 集成 | mini-agent 可调用 C++ CLI，分析测试失败原因 | ✅ |
+| Agent 集成 | Python bridge / mini-agent 调用入口已具备；完整自动诊断 workflow 是下一阶段 | ⚠️ |
 
 ---
 
