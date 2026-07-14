@@ -1,0 +1,54 @@
+<svg width="1180" height="620" viewBox="0 0 1180 620" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1180" height="620" rx="18" fill="#F7F7FB"/>
+  <rect x="32" y="30" width="1116" height="560" rx="14" fill="white" stroke="#E5E7EB"/>
+  <text x="70" y="80" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="700" fill="#111827">GameHarness</text>
+  <text x="70" y="112" font-family="Segoe UI, Arial, sans-serif" font-size="17" fill="#4B5563">C++ game development harness, visual demo console, and AI Agent assisted analysis</text>
+
+  <rect x="70" y="150" width="300" height="350" rx="10" fill="#F9FAFB" stroke="#E5E7EB"/>
+  <text x="96" y="188" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#111827">Demo Console</text>
+  <text x="96" y="216" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#6B7280">HR-friendly visual page</text>
+  <rect x="96" y="248" width="52" height="52" rx="8" fill="#EF4444"/>
+  <rect x="158" y="248" width="52" height="52" rx="8" fill="#3B82F6"/>
+  <rect x="220" y="248" width="52" height="52" rx="8" fill="#EF4444"/>
+  <rect x="282" y="248" width="52" height="52" rx="8" fill="#22C55E"/>
+  <rect x="96" y="332" width="42" height="42" rx="7" fill="#EF4444"/>
+  <rect x="146" y="332" width="42" height="42" rx="7" fill="#3B82F6"/>
+  <rect x="196" y="332" width="42" height="42" rx="7" fill="#F3F4F6" stroke="#D1D5DB" stroke-dasharray="4 4"/>
+  <rect x="96" y="410" width="110" height="34" rx="7" fill="#4F46E5"/>
+  <text x="124" y="432" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="white">Run</text>
+  <rect x="218" y="410" width="116" height="34" rx="7" fill="white" stroke="#D1D5DB"/>
+  <text x="250" y="432" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#374151">Replay</text>
+
+  <rect x="440" y="150" width="300" height="350" rx="10" fill="#F9FAFB" stroke="#E5E7EB"/>
+  <text x="466" y="188" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#111827">C++ Harness Core</text>
+  <text x="466" y="216" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#6B7280">Deterministic runtime and CLI</text>
+  <rect x="466" y="250" width="248" height="44" rx="8" fill="#EEF2FF" stroke="#C7D2FE"/>
+  <text x="490" y="278" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#3730A3">GameEngine</text>
+  <rect x="466" y="312" width="248" height="44" rx="8" fill="#ECFDF5" stroke="#A7F3D0"/>
+  <text x="490" y="340" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#047857">Replay + Regression</text>
+  <rect x="466" y="374" width="248" height="44" rx="8" fill="#FFF7ED" stroke="#FED7AA"/>
+  <text x="490" y="402" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#C2410C">Trace + JSON Report</text>
+  <text x="466" y="458" font-family="Consolas, monospace" font-size="14" fill="#374151">gameharness test scenarios --json</text>
+
+  <rect x="810" y="150" width="300" height="350" rx="10" fill="#F9FAFB" stroke="#E5E7EB"/>
+  <text x="836" y="188" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#111827">AI Agent Workflow</text>
+  <text x="836" y="216" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#6B7280">mini-agent calls the CLI tools</text>
+  <rect x="836" y="252" width="248" height="46" rx="8" fill="#FEFCE8" stroke="#FDE68A"/>
+  <text x="860" y="281" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#854D0E">Run regression</text>
+  <rect x="836" y="316" width="248" height="46" rx="8" fill="#FEFCE8" stroke="#FDE68A"/>
+  <text x="860" y="345" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#854D0E">Read trace/report</text>
+  <rect x="836" y="380" width="248" height="46" rx="8" fill="#FEFCE8" stroke="#FDE68A"/>
+  <text x="860" y="409" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#854D0E">Explain failure</text>
+  <text x="836" y="458" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#374151">Natural-language debugging summary</text>
+
+  <path d="M380 325 C405 325 413 325 430 325" stroke="#9CA3AF" stroke-width="3" marker-end="url(#arrow)"/>
+  <path d="M750 325 C775 325 783 325 800 325" stroke="#9CA3AF" stroke-width="3" marker-end="url(#arrow)"/>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#9CA3AF"/>
+    </marker>
+  </defs>
+
+  <rect x="70" y="530" width="1040" height="34" rx="8" fill="#111827"/>
+  <text x="94" y="552" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="white">C++ runs the game logic and tests. The page shows the workflow. The Agent explains the result.</text>
+</svg>

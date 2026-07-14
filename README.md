@@ -1,8 +1,50 @@
 # GameHarness
 
-C++ Game Development Harness + Demo Console + AI Agent Integration
+**C++ Game Development Harness + Demo Console + AI Agent Integration**
+
+[Repository](https://github.com/yaolei-code/GameHarness) · [Online Demo](https://yaolei-code.github.io/GameHarness/) · [Demo Console](demo-ui/index.html)
+
+GameHarness is a C++ game development tooling prototype for casual-game R&D workflows. It separates game logic from UI, runs deterministic scenarios headlessly, produces trace/report output, and exposes results that an AI Agent can analyze.
 
 中文定位：这是一个面向游戏研发工具链岗位的 C++ 项目。它不是普通小游戏，也不是把 Python AI Agent 重写成 C++；它要做的是一个可演示、可测试、可回放、可被 Agent 调用的游戏研发 Harness。
+
+![GameHarness overview](docs/assets/overview.svg)
+
+## At A Glance
+
+| Area | What it shows |
+|---|---|
+| C++ Core | finite-slot puzzle logic, deterministic state transitions, state hash |
+| Harness / CLI | `run`, `replay`, `test`, JSON output, stable exit codes |
+| Testing | CMake, CTest, GoogleTest, GitHub Actions-ready workflow |
+| Debugging | trace output, regression report, HTML report |
+| Demo Page | HR-friendly visual console for game state, regression summary, Agent explanation |
+| AI Agent Fit | mini-agent can call the C++ CLI and explain test or regression results |
+
+## Demo Links
+
+- **Online Demo:** https://yaolei-code.github.io/GameHarness/
+- **Local Demo Console:** `demo-ui/index.html`
+- **Generated Report:** `output/demo-report.html` after running `scripts/demo.ps1`
+
+The current online page is a front-end demo console. The C++ CLI remains the source of truth for build, test, replay, trace, and report generation.
+
+## Quick Start
+
+```powershell
+cmake -S . -B build
+cmake --build build
+ctest --test-dir build --output-on-failure
+powershell -ExecutionPolicy Bypass -File scripts\demo.ps1
+start demo-ui\index.html
+```
+
+Verified locally:
+
+```text
+13/13 GoogleTest tests passed
+Demo script generated output\demo-report.html
+```
 
 ## Final Decision
 
@@ -455,4 +497,3 @@ Chinese pitch:
 - I can produce trace and report outputs for debugging.
 - I can build an HR-friendly demo page from real tool output.
 - I can connect AI Agent workflows with C++ game development infrastructure.
-
