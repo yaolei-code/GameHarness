@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GameHarness Demo Console</title>
+<style>
+:root{font-family:Inter,Segoe UI,"Microsoft YaHei","PingFang SC",Arial,sans-serif;color:#1f2937;background:#f7f7fb;}
+body{margin:0;padding:24px;}
+main{max-width:1100px;margin:0 auto;}
+header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;flex-wrap:wrap;gap:8px;}
+h1{font-size:30px;margin:0 0 4px;}
+h2{font-size:18px;margin:0 0 12px;}
+.sub{color:#6b7280;font-size:14px;}
+.lang-btn{padding:6px 14px;border:1px solid #d1d5db;border-radius:20px;background:#fff;cursor:pointer;font-size:13px;font-weight:600;color:#4f46e5;white-space:nowrap;}
+.lang-btn:hover{background:#eef2ff;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:16px 0;}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:16px;}
+.metric b{display:block;font-size:26px;color:#111;margin-top:4px;}
+.game-board{display:flex;gap:8px;flex-wrap:wrap;min-height:60px;align-items:center;}
+.game-block{width:48px;height:48px;border-radius:8px;cursor:pointer;transition:transform .15s,opacity .15s;border:2px solid transparent;}
+.game-block:hover{transform:scale(1.1);}
+.game-block.used{opacity:.15;cursor:default;pointer-events:none;}
+.slot-row{display:flex;gap:6px;margin-top:12px;}
+.slot{width:36px;height:36px;border-radius:6px;border:1px dashed #ccc;}
+.slot.filled{border-style:solid;}
+.status{padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;}
+.status.won{background:#d1fae5;color:#047857;}
+.status.lost{background:#fee2e2;color:#b91c1c;}
+.status.running{background:#eef2ff;color:#3730a3;}
+.btn{padding:8px 16px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:600;margin:4px;}
+.btn.primary{background:#4f46e5;color:#fff;}
+.btn.primary:hover{background:#4338ca;}
+.btn.outline{background:#fff;border:1px solid #d1d5db;}
+.btn.outline:hover{background:#f9fafb;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th,td{text-align:left;padding:8px;border-bottom:1px solid #e5e7eb;}
+th{color:#6b7280;}
+.pass{color:#047857;font-weight:700}.fail{color:#b91c1c;font-weight:700}
+.trace-step{padding:6px 0;border-bottom:1px solid #f3f4f6;font-size:13px;}
+.trace-step span{margin-right:12px;}
+.hash{font-family:monospace;font-size:11px;color:#6b7280;}
+.bar{height:8px;background:#e5e7eb;border-radius:4px;margin-top:12px;}
+.bar-fill{height:100%;background:#4f46e5;border-radius:4px;transition:width .5s;}
+.agent-box{background:#fefce8;border:1px solid #fde68a;border-radius:8px;padding:12px;margin-top:12px;font-size:13px;line-height:1.7;}
+.bottom-bar{font-size:13px;color:#6b5563;}
+.bottom-bar a{color:#4f46e5;}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}.grid3{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+<div>
+<h1>🎮 GameHarness <span data-i18n="title">Demo Console</span></h1>
+<p class="sub" data-i18n="subtitle">C++ Headless Testing &amp; Debugging Harness for Casual Games · v0.2</p>
+</div>
+<button class="lang-btn" onclick="toggleLang()" id="langBtn">EN</button>
+</header>
+
+<div class="grid2">
+
+<!-- LEFT -->
+<div>
+<div class="card">
+<h2 data-i18n="gameBoard">游戏面板</h2>
+<div class="game-board" id="board"></div>
+<div class="slot-row" id="slots"></div>
+<div style="margin-top:12px">
+  <span class="status running" id="gameStatus" data-i18n="running">运行中</span>
+  <span style="margin-left:12px;font-size:13px;"><span data-i18n="step">步骤</span>: <b id="stepNum">0</b></span>
+  <span style="margin-left:12px;font-size:13px;">Hash: <b class="hash" id="stateHash">—</b></span>
+</div>
+<div style="margin-top:10px">
+  <button class="btn primary" onclick="stepGame()" data-i18n="stepBtn">下一步</button>
+  <button class="btn outline" onclick="resetGame()" data-i18n="resetBtn">重置</button>
+  <button class="btn outline" onclick="runScenario('win')" data-i18n="runWin">演示胜利</button>
+  <button class="btn outline" onclick="runScenario('lost')" data-i18n="runLost">演示失败</button>
+</div>
+</div>
+
+<div class="card" style="margin-top:16px">
+<h2 data-i18n="regResults">回归测试结果</h2>
+<div class="grid3">
+  <div class="metric"><span data-i18n="total">总计</span><b id="regTotal">7</b></div>
+  <div class="metric"><span data-i18n="passed">通过</span><b id="regPassed" style="color:#047857">5</b></div>
+  <div class="metric"><span data-i18n="failed">失败</span><b id="regFailed" style="color:#b91c1c">2</b></div>
+</div>
+<div class="bar"><div class="bar-fill" id="passBar" style="width:71%"></div></div>
+<table><thead><tr>
+  <th data-i18n="colScenario">场景</th>
+  <th data-i18n="colResult">结果</th>
+  <th data-i18n="colState">状态</th>
+  <th data-i18n="colHash">哈希</th>
+</tr></thead>
+<tbody id="regTable"></tbody></table>
+</div>
+</div>
+
+<!-- RIGHT -->
+<div>
+<div class="card">
+<h2 data-i18n="traceTitle">执行 Trace</h2>
+<div id="tracePanel" style="max-height:240px;overflow-y:auto;">
+  <div class="trace-step" style="color:#9ca3af" data-i18n="traceHint">点击方块查看 Trace…</div>
+</div>
+</div>
+
+<div class="card" style="margin-top:16px">
+<h2>🤖 <span data-i18n="agentTitle">AI Agent 分析</span> <span style="font-size:12px;color:#9ca3af">(mini-agent)</span></h2>
+<div class="agent-box">
+  <p data-i18n="agentP1"><b>C++ 运行时：</b>GameHarness 的 C++ 游戏逻辑完全不依赖 UI。所有棋盘选择、槽位匹配、胜负判定均在 C++ 中执行，并生成确定性的状态哈希。Agent（Python/mini-agent）作为工具调用 CLI，用自然语言解释结果。</p>
+  <p style="margin-top:8px" data-i18n="agentP2"><b>工作流：</b><code>Agent → subprocess → gameharness.exe → JSON 结果 → Agent 分析 → 展示在此</code></p>
+</div>
+</div>
+</div>
+
+</div>
+
+<div class="card bottom-bar" style="margin-top:16px">
+<p style="margin:0">
+  <b data-i18n="techStack">技术栈：</b>C++17 · CMake · GoogleTest · nlohmann/json · Python/FastAPI Agent Bridge ·
+  <a href="../output/demo-report.html" target="_blank" data-i18n="fullReport">完整 HTML 报告 →</a>
+</p>
+</div>
+
+</main>
+
+<script>
+// ---- i18n ----
+const I18N = {
+  zh: {
+    title:'演示控制台',
+    subtitle:'C++ 休闲游戏 Headless 测试与调试 Harness · v0.2',
+    gameBoard:'游戏面板',
+    running:'运行中',won:'胜利',lost:'失败',
+    step:'步骤',
+    stepBtn:'下一步',resetBtn:'重置',runWin:'演示胜利',runLost:'演示失败',
+    regResults:'回归测试结果',
+    total:'总计',passed:'通过',failed:'失败',
+    colScenario:'场景',colResult:'结果',colState:'状态',colHash:'哈希',
+    traceTitle:'执行 Trace',
+    traceHint:'点击方块查看 Trace…',
+    agentTitle:'AI Agent 分析',
+    agentP1:'<b>C++ 运行时：</b>GameHarness 的 C++ 游戏逻辑完全不依赖 UI。所有棋盘选择、槽位匹配、胜负判定均在 C++ 中执行，并生成确定性的状态哈希。Agent（Python/mini-agent）作为工具调用 CLI，用自然语言解释结果。',
+    agentP2:'<b>工作流：</b><code>Agent → subprocess → gameharness.exe → JSON 结果 → Agent 分析 → 展示在此</code>',
+    techStack:'技术栈：',
+    fullReport:'完整 HTML 报告 →',
+    scenario_names:{basic_win:'基础胜利',not_enough_actions:'动作不足',slot_overflow_lost:'槽满失败',interleaved_elimination:'交错消除','win.replay':'胜利回放','failure.replay':'失败回放','win.replay (pass)':'胜利回放(pass)'},
+    status_map:{won:'胜利',lost:'失败',running:'运行中'}
+  },
+  en: {
+    title:'Demo Console',
+    subtitle:'C++ Headless Testing &amp; Debugging Harness for Casual Games · v0.2',
+    gameBoard:'Game Board',
+    running:'running',won:'won',lost:'lost',
+    step:'Step',
+    stepBtn:'Step',resetBtn:'Reset',runWin:'Run Win',runLost:'Run Lost',
+    regResults:'Regression Results',
+    total:'Total',passed:'Passed',failed:'Failed',
+    colScenario:'Scenario',colResult:'Result',colState:'State',colHash:'Hash',
+    traceTitle:'Execution Trace',
+    traceHint:'Click a block to see trace…',
+    agentTitle:'AI Agent Analysis',
+    agentP1:'<b>Agent:</b> The GameHarness C++ runtime runs independently of any UI. All game logic — board selection, slot matching, win/loss detection — executes in C++ with deterministic state hashes. The Agent (Python/mini-agent) calls the CLI as a tool and interprets results in natural language.',
+    agentP2:'<b>Workflow:</b> <code>Agent → subprocess → gameharness.exe → JSON result → Agent interprets → displays here</code>',
+    techStack:'Tech Stack: ',
+    fullReport:'Full HTML Report →',
+    scenario_names:{basic_win:'basic_win',not_enough_actions:'not_enough_actions',slot_overflow_lost:'slot_overflow_lost',interleaved_elimination:'interleaved_elimination','win.replay':'win.replay','failure.replay':'failure.replay','win.replay (pass)':'win.replay (pass)'},
+    status_map:{won:'won',lost:'lost',running:'running'}
+  }
+};
+
+let lang = localStorage.getItem('gh_lang') || 'zh';
+function t(key) { return (I18N[lang] && I18N[lang][key]) || key; }
+function toggleLang() {
+  lang = lang === 'zh' ? 'en' : 'zh';
+  localStorage.setItem('gh_lang', lang);
+  applyLang();
+}
+function applyLang() {
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    const val = t(key);
+    if (val && typeof val === 'string' && !val.startsWith('<')) {
+      el.textContent = val;
+    } else if (val && typeof val === 'string') {
+      el.innerHTML = val;
+    }
+  });
+  document.getElementById('langBtn').textContent = lang === 'zh' ? 'EN' : '中';
+  // update game status
+  if (status) {
+    document.getElementById('gameStatus').textContent = t(status);
+    document.getElementById('gameStatus').className = 'status '+status;
+  }
+  // update trace hint if empty
+  if (!trace.length) {
+    document.querySelector('#tracePanel .trace-step').innerHTML = t('traceHint');
+  }
+  // rebuild reg table with translated names
+  buildRegTable();
+}
+// ---- game data ----
+const COLORS = {red:'#ef4444',blue:'#3b82f6',green:'#22c55e',yellow:'#eab308',a:'#ef4444',b:'#3b82f6',c:'#22c55e',d:'#eab308',e:'#8b5cf6',f:'#ec4899'};
+
+let board = ['red','blue','red','green','red'];
+let slots = [];
+let step = 0;
+let gameOver = false;
+let status = 'running';
+let trace = [];
+
+function render(){
+  const bd = document.getElementById('board');
+  bd.innerHTML = '';
+  board.forEach((c,i)=>{
+    const d = document.createElement('div');
+    d.className = 'game-block'+(c===''?' used':'');
+    d.style.background = c ? (COLORS[c]||'#ccc') : '#eee';
+    d.title = `[${i}] ${c||'—'}`;
+    d.onclick = ()=>!c||gameOver?null:select(i);
+    bd.appendChild(d);
+  });
+  const sl = document.getElementById('slots');
+  sl.innerHTML = '';
+  slots.forEach(c=>{
+    const d = document.createElement('div');
+    d.className = 'slot filled';
+    d.style.background = COLORS[c]||'#ccc';
+    sl.appendChild(d);
+  });
+  for(let i=slots.length;i<5;i++){
+    const d = document.createElement('div');
+    d.className = 'slot';
+    sl.appendChild(d);
+  }
+  document.getElementById('stepNum').textContent = step;
+  document.getElementById('gameStatus').textContent = t(status);
+  document.getElementById('gameStatus').className = 'status '+status;
+  document.getElementById('stateHash').textContent = step>0 ? hashState() : '—';
+}
+function hashState(){
+  let s = board.join('|')+':'+slots.join('|')+':'+step+':'+status;
+  let h = 0;
+  for(let i=0;i<s.length;i++){h=((h<<5)-h)+s.charCodeAt(i);h|=0;}
+  return (h>>>0).toString();
+}
+function select(i){
+  if(gameOver||!board[i]) return;
+  const c = board[i]; board[i]=''; slots.push(c); step++;
+  let cnt = slots.filter(x=>x===c).length;
+  if(cnt>=3) slots=slots.filter(x=>x!==c);
+  let empty=board.every(x=>!x);
+  if(empty&&slots.length===0){status='won';gameOver=true}
+  else if(slots.length>=5){status='lost';gameOver=true}
+  trace.push({step,action:i,color:c,status,hash:hashState()});
+  render();
+  updateTracePanel();
+}
+function stepGame(){
+  if(gameOver) return;
+  for(let i=0;i<board.length;i++) if(board[i]){select(i);return;}
+}
+function resetGame(){
+  board=['red','blue','red','green','red']; slots=[]; step=0; gameOver=false; status='running'; trace=[];
+  render(); updateTracePanel();
+}
+function runScenario(type){
+  resetGame();
+  if(type==='win'){board=['red','red','red'];render()
+    setTimeout(()=>{select(0);setTimeout(()=>{select(1);setTimeout(()=>select(2),250)},250)},250)}
+  else if(type==='lost'){board=['a','b','c','d','e','f'];render()
+    let i=0;function n(){if(i<6){select(i);i++;setTimeout(n,250)}}
+    setTimeout(n,250)}
+}
+function updateTracePanel(){
+  const p = document.getElementById('tracePanel');
+  if(!trace.length){p.innerHTML='<div class="trace-step" style="color:#9ca3af">'+t('traceHint')+'</div>';return}
+  p.innerHTML = trace.map(tr=>`<div class="trace-step"><span>Step ${tr.step}</span><span>Action: [${tr.action}] ${tr.color}</span><span>${t(tr.status)}</span><span class="hash">${tr.hash}</span></div>`).join('');
+}
+
+// regression data
+const regData = [
+  {name:'basic_win',ok:true,status:'won',steps:3,hash:'684880627384411645'},
+  {name:'not_enough_actions',ok:false,status:'running',steps:2,hash:'11337546872169162901'},
+  {name:'slot_overflow_lost',ok:true,status:'lost',steps:6,hash:'11467987934971731268'},
+  {name:'interleaved_elimination',ok:true,status:'running',steps:5,hash:'15504287612355524596'},
+  {name:'win.replay',ok:true,status:'won',steps:3,hash:'684880627384411645'},
+  {name:'failure.replay',ok:false,status:'running',steps:2,hash:'11337546872169162901'},
+  {name:'win.replay (pass)',ok:true,status:'won',steps:3,hash:'684880627384411645'},
+];
+function buildRegTable(){
+  let p=0,f=0;
+  const tb=document.getElementById('regTable');
+  tb.innerHTML = '';
+  const names = t('scenario_names');
+  const statusMap = t('status_map');
+  regData.forEach(r=>{
+    const displayName = (names && names[r.name]) || r.name;
+    const displayStatus = (statusMap && statusMap[r.status]) || r.status;
+    tb.innerHTML+=`<tr><td>${displayName}</td><td class="${r.ok?'pass':'fail'}">${r.ok?'PASS':'FAIL'}</td><td>${displayStatus}</td><td class="hash">${r.hash}</td></tr>`;
+    if(r.ok)p++;else f++;
+  });
+  document.getElementById('regPassed').textContent=p;
+  document.getElementById('regFailed').textContent=f;
+  document.getElementById('regTotal').textContent=p+f;
+  document.getElementById('passBar').style.width=(p+f>0?Math.round(p*100/(p+f)):0)+'%';
+}
+
+applyLang();
+buildRegTable();
+render();
+</script>
+</body>
+</html>

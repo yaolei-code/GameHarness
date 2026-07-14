@@ -1,0 +1,26 @@
+[
+  {
+    "name": "basic_win",
+    "board": ["red", "red", "red"],
+    "actions": [0, 1, 2],
+    "expected": "win"
+  },
+  {
+    "name": "not_enough_actions",
+    "board": ["red", "red", "red"],
+    "actions": [0, 1],
+    "expected": "win"
+  },
+  {
+    "name": "slot_overflow_lost",
+    "board": ["a", "b", "c", "d", "e", "f"],
+    "actions": [0, 1, 2, 3, 4, 5],
+    "expected": "lost"
+  },
+  {
+    "name": "interleaved_elimination",
+    "board": ["red", "blue", "red", "green", "red"],
+    "actions": [0, 1, 2, 3, 4],
+    "expected": "running"
+  }
+]
